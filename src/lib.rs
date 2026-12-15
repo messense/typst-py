@@ -589,6 +589,7 @@ impl Compiler {
                 format,
             },
         );
+        comemo::evict(self.world.cache_max_age());
         // Reset the world state after query to ensure file changes are detected in next compilation
         self.world.reset();
         match result {
@@ -610,6 +611,7 @@ impl Compiler {
                 pretty,
             },
         );
+        comemo::evict(self.world.cache_max_age());
         // Reset the world state after eval to ensure file changes are detected in next compilation
         self.world.reset();
         match result {
@@ -640,6 +642,7 @@ impl Compiler {
         sys_inputs = HashMap::new(),
         package_path = None,
         package_cache_path = None,
+        cache_max_age = 10,
     ))]
     fn new(
         input: Option<Input>,
@@ -649,6 +652,7 @@ impl Compiler {
         sys_inputs: HashMap<String, String>,
         package_path: Option<PathBuf>,
         package_cache_path: Option<PathBuf>,
+        cache_max_age: u32,
     ) -> PyResult<Self> {
         let input = input.unwrap_or_else(|| Input::Bytes(Vec::new()));
         let root = if let Some(root) = root {
@@ -678,6 +682,7 @@ impl Compiler {
             .fonts(Some(fonts.0))
             .package_path(package_path)
             .package_cache_path(package_cache_path)
+            .cache_max_age(cache_max_age)
             .build()
             .map_err(|msg| PyRuntimeError::new_err(msg.to_string()))?;
         Ok(Self {
@@ -842,7 +847,7 @@ impl Compiler {
             }
             // Drop cached results unused for 10 compilations so the cache
             // does not grow forever.
-            comemo::evict(10);
+            comemo::evict(self.world.cache_max_age());
 
             // Recorded even if compilation failed, so fixing a broken import
             // triggers a rebuild.
@@ -997,6 +1002,7 @@ impl Compiler {
     pretty = false,
     package_cache_path = None,
     pdf_tags = true,
+    cache_max_age = 10,
 ))]
 #[allow(clippy::too_many_arguments)]
 fn compile(
@@ -1015,6 +1021,7 @@ fn compile(
     pretty: bool,
     package_cache_path: Option<PathBuf>,
     pdf_tags: bool,
+    cache_max_age: u32,
 ) -> PyResult<Py<PyAny>> {
     let mut compiler = Compiler::new(
         Some(input),
@@ -1024,6 +1031,7 @@ fn compile(
         sys_inputs,
         package_path,
         package_cache_path,
+        cache_max_age,
     )?;
     compiler.py_compile(
         py,
@@ -1056,6 +1064,7 @@ fn compile(
     pretty = false,
     package_cache_path = None,
     pdf_tags = true,
+    cache_max_age = 10,
 ))]
 #[allow(clippy::too_many_arguments)]
 fn compile_with_warnings(
@@ -1074,6 +1083,7 @@ fn compile_with_warnings(
     pretty: bool,
     package_cache_path: Option<PathBuf>,
     pdf_tags: bool,
+    cache_max_age: u32,
 ) -> PyResult<Py<PyAny>> {
     let mut compiler = Compiler::new(
         Some(input),
@@ -1083,6 +1093,7 @@ fn compile_with_warnings(
         sys_inputs,
         package_path,
         package_cache_path,
+        cache_max_age,
     )?;
     compiler.py_compile_with_warnings(
         py,
@@ -1115,6 +1126,7 @@ fn compile_with_warnings(
         sys_inputs = HashMap::new(),
         package_path = None,
         package_cache_path = None,
+        cache_max_age = 10,
     )
 )]
 #[allow(clippy::too_many_arguments)]
@@ -1131,6 +1143,7 @@ fn py_query(
     sys_inputs: HashMap<String, String>,
     package_path: Option<PathBuf>,
     package_cache_path: Option<PathBuf>,
+    cache_max_age: u32,
 ) -> PyResult<Py<PyAny>> {
     let mut compiler = Compiler::new(
         Some(input),
@@ -1140,6 +1153,7 @@ fn py_query(
         sys_inputs,
         package_path,
         package_cache_path,
+        cache_max_age,
     )?;
     compiler.py_query(py, selector, field, one, format, None)
 }
@@ -1159,6 +1173,7 @@ fn py_query(
         sys_inputs = HashMap::new(),
         package_path=None,
         package_cache_path=None,
+        cache_max_age = 10,
     )
 )]
 #[allow(clippy::too_many_arguments)]
@@ -1174,6 +1189,7 @@ fn py_eval(
     sys_inputs: HashMap<String, String>,
     package_path: Option<PathBuf>,
     package_cache_path: Option<PathBuf>,
+    cache_max_age: u32,
 ) -> PyResult<Py<PyAny>> {
     let mut compiler = Compiler::new(
         Some(input),
@@ -1183,6 +1199,7 @@ fn py_eval(
         sys_inputs,
         package_path,
         package_cache_path,
+        cache_max_age,
     )?;
     compiler.py_eval(py, expression, format, pretty, None)
 }

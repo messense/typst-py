@@ -1,12 +1,12 @@
 import datetime
-import pytest
-import pathlib
-import tempfile
 import json
+import pathlib
 import re
+import tempfile
 import zlib
 from typing import cast
 
+import pytest
 import typst
 
 
@@ -329,8 +329,13 @@ def test_compile_with_package_cache_path(tmp_path):
     assert result.startswith(b"%PDF-")
     assert warnings == []
 
-    assert isinstance(typst.query(source, "heading", package_cache_path=package_cache_path), str)
-    assert json.loads(typst.eval(source, "1 + 1", package_cache_path=package_cache_path)) == 2
+    assert isinstance(
+        typst.query(source, "heading", package_cache_path=package_cache_path), str
+    )
+    assert (
+        json.loads(typst.eval(source, "1 + 1", package_cache_path=package_cache_path))
+        == 2
+    )
 
     compiler = typst.Compiler(source, package_cache_path=package_cache_path)
     result = compiler.compile(format="pdf")
@@ -781,3 +786,33 @@ def test_compile_with_all_options(hello_typ_path):
         assert output_path.read_bytes().startswith(b"%PDF-")
     finally:
         output_path.unlink(missing_ok=True)
+
+
+@pytest.mark.parametrize("cache_max_age", [0, 1, 10])
+def test_cache_max_age_preserves_results_on_reused_compiler(cache_max_age):
+    compiler = typst.Compiler(cache_max_age=cache_max_age)
+
+    def render(text: str) -> bytes:
+        result = compiler.compile(
+            input=f"= Cache test\n{text}".encode(),
+            format="html",
+        )
+        assert isinstance(result, bytes)
+        return result
+
+    first = render("first version")
+    second = render("second version")
+    first_again = render("first version")
+
+    assert b"first version" in first
+    assert b"second version" in second
+    assert first != second
+    assert first == first_again
+
+    top_level = typst.compile(
+        b"Top-level cache test",
+        format="html",
+        cache_max_age=cache_max_age,
+    )
+    assert isinstance(top_level, bytes)
+    assert b"Top-level cache test" in top_level

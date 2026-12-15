@@ -40,6 +40,7 @@ pub struct SystemWorld {
     /// The current datetime if requested. This is stored here to ensure it is
     /// always the same within one compilation. Reset between compilations.
     now: OnceLock<DateTime<Local>>,
+    cache_max_age: u32,
 }
 
 impl World for SystemWorld {
@@ -282,6 +283,7 @@ pub struct SystemWorldBuilder {
     inputs: Dict,
     package_path: Option<PathBuf>,
     package_cache_path: Option<PathBuf>,
+    cache_max_age: u32,
 }
 
 impl SystemWorldBuilder {
@@ -293,6 +295,7 @@ impl SystemWorldBuilder {
             inputs: Dict::default(),
             package_path: None,
             package_cache_path: None,
+            cache_max_age: 10,
         }
     }
 
@@ -303,6 +306,11 @@ impl SystemWorldBuilder {
 
     pub fn package_cache_path(mut self, package_cache_path: Option<PathBuf>) -> Self {
         self.package_cache_path = package_cache_path;
+        self
+    }
+
+    pub fn cache_max_age(mut self, cache_max_age: u32) -> Self {
+        self.cache_max_age = cache_max_age;
         self
     }
 
@@ -371,6 +379,7 @@ impl SystemWorldBuilder {
             slots: Mutex::new(slots),
             packages,
             now: OnceLock::new(),
+            cache_max_age: self.cache_max_age,
         };
         Ok(world)
     }
@@ -476,6 +485,10 @@ impl SystemWorld {
 
         self.main = main_file_id;
         Ok(())
+    }
+
+    pub(crate) fn cache_max_age(&self) -> usize {
+        self.cache_max_age as usize
     }
 }
 /// The path of the slot on the system.

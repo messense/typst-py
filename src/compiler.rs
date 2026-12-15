@@ -65,7 +65,7 @@ impl SystemWorld {
     ) -> Warned<SourceResult<Vec<Vec<u8>>>> {
         let Warned { output, warnings } = typst::compile::<PagedDocument>(self);
         // Evict comemo cache to limit memory usage after compilation
-        comemo::evict(10);
+        comemo::evict(self.cache_max_age());
 
         let result = output.and_then(|document| match format {
             "pdf" => {
@@ -100,7 +100,7 @@ impl SystemWorld {
     fn compile_and_export_html(&mut self, pretty: bool) -> Warned<SourceResult<Vec<Vec<u8>>>> {
         let Warned { output, warnings } = typst::compile::<HtmlDocument>(self);
         // Evict comemo cache to limit memory usage after compilation
-        comemo::evict(10);
+        comemo::evict(self.cache_max_age());
 
         let result =
             output.and_then(|document| export_html(&document, self, pretty).map(|html| vec![html]));
