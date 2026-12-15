@@ -1,7 +1,7 @@
 import datetime
 import pathlib
 from types import EllipsisType
-from typing import List, Optional, TypeVar, overload, Dict, Union, Literal, Tuple
+from typing import Dict, List, Literal, Optional, Tuple, TypeVar, Union, overload
 
 Input = TypeVar("Input", str, pathlib.Path, bytes)
 OutputFormat = Literal["pdf", "svg", "png", "html"]
@@ -110,6 +110,7 @@ class Compiler:
         sys_inputs: Dict[str, str] = {},
         package_path: Optional[PathLike] = None,
         package_cache_path: Optional[PathLike] = None,
+        cache_max_age: int = 10,
     ) -> None:
         """Initialize a Typst compiler.
         Args:
@@ -120,6 +121,7 @@ class Compiler:
             sys_inputs (Dict[str, str]): string key-value pairs to be passed to the document via sys.inputs
             package_path (Optional[PathLike]): Path to load local packages from.
             package_cache_path (Optional[PathLike]): Path to load and cache downloaded packages from.
+            cache_max_age (int): How many last global compiles, queries, and evals to keep cached. Default: 10
         """
 
     def compile(
@@ -261,6 +263,7 @@ def compile(
     pretty: bool = False,
     package_cache_path: Optional[PathLike] = None,
     pdf_tags: bool = True,
+    cache_max_age: int = 10,
 ) -> None: ...
 @overload
 def compile(
@@ -278,6 +281,7 @@ def compile(
     pretty: bool = False,
     package_cache_path: Optional[PathLike] = None,
     pdf_tags: bool = True,
+    cache_max_age: int = 10,
 ) -> bytes: ...
 def compile(
     input: Input,
@@ -294,6 +298,7 @@ def compile(
     pretty: bool = False,
     package_cache_path: Optional[PathLike] = None,
     pdf_tags: bool = True,
+    cache_max_age: int = 10,
 ) -> Optional[Union[bytes, List[bytes]]]:
     """Compile a Typst project.
     Args:
@@ -313,6 +318,7 @@ def compile(
         pretty (bool): Pretty-print PDF, SVG, and HTML output. Ignored for PNG.
         package_cache_path (Optional[PathLike]): Path to load and cache downloaded packages from.
         pdf_tags (bool): Write a tagged PDF for accessibility. Pass False to omit tags, equivalent to `--no-pdf-tags`. Cannot be disabled for PDF/A-1a, PDF/A-2a, PDF/A-3a, and PDF/UA-1. Ignored for SVG, PNG, and HTML.
+        cache_max_age (int): How many last global compiles, queries, and evals to keep cached. Default: 10
     Returns:
         Optional[Union[bytes, List[bytes]]]: Return the compiled file as `bytes` if output is `None`.
     """
@@ -333,6 +339,7 @@ def compile_with_warnings(
     pretty: bool = False,
     package_cache_path: Optional[PathLike] = None,
     pdf_tags: bool = True,
+    cache_max_age: int = 10,
 ) -> Tuple[None, List[TypstWarning]]: ...
 @overload
 def compile_with_warnings(
@@ -350,6 +357,7 @@ def compile_with_warnings(
     pretty: bool = False,
     package_cache_path: Optional[PathLike] = None,
     pdf_tags: bool = True,
+    cache_max_age: int = 10,
 ) -> Tuple[bytes, List[TypstWarning]]: ...
 def compile_with_warnings(
     input: Input,
@@ -366,6 +374,7 @@ def compile_with_warnings(
     pretty: bool = False,
     package_cache_path: Optional[PathLike] = None,
     pdf_tags: bool = True,
+    cache_max_age: int = 10,
 ) -> Tuple[Optional[Union[bytes, List[bytes]]], List[TypstWarning]]:
     """Compile a Typst project and return warnings.
     Args:
@@ -385,6 +394,7 @@ def compile_with_warnings(
         pretty (bool): Pretty-print PDF, SVG, and HTML output. Ignored for PNG.
         package_cache_path (Optional[PathLike]): Path to load and cache downloaded packages from.
         pdf_tags (bool): Write a tagged PDF for accessibility. Pass False to omit tags, equivalent to `--no-pdf-tags`. Cannot be disabled for PDF/A-1a, PDF/A-2a, PDF/A-3a, and PDF/UA-1. Ignored for SVG, PNG, and HTML.
+        cache_max_age (int): How many last global compiles, queries, and evals to keep cached. Default: 10
     Returns:
         Optional[Union[bytes, List[bytes]]]: Return the compiled file as `bytes` if output is `None`.
     """
@@ -401,6 +411,7 @@ def query(
     sys_inputs: Dict[str, str] = {},
     package_path: Optional[PathLike] = None,
     package_cache_path: Optional[PathLike] = None,
+    cache_max_age: int = 10,
 ) -> str:
     """Query a Typst document.
     Args:
@@ -415,6 +426,7 @@ def query(
         sys_inputs (Dict[str, str]): string key-value pairs to be passed to the document via sys.inputs
         package_path (Optional[PathLike]): Path to load local packages from.
         package_cache_path (Optional[PathLike]): Path to load and cache downloaded packages from.
+        cache_max_age (int): How many last global compiles, queries, and evals to keep cached. Default: 10
     Returns:
         str: Return the query result.
     """
@@ -430,6 +442,7 @@ def eval(
     sys_inputs: Dict[str, str] = {},
     package_path: Optional[PathLike] = None,
     package_cache_path: Optional[PathLike] = None,
+    cache_max_age: int = 10,
 ) -> str:
     """Evaluate a Typst expression.
     Args:
@@ -443,6 +456,7 @@ def eval(
         sys_inputs (Dict[str, str]): string key-value pairs to be passed to the document via sys.inputs
         package_path (Optional[PathLike]): Path to load local packages from.
         package_cache_path (Optional[PathLike]): Path to load and cache downloaded packages from.
+        cache_max_age (int): How many last global compiles, queries, and evals to keep cached. Default: 10
     Returns:
         str: Return the serialized expression result.
     """

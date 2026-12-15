@@ -58,6 +58,12 @@ Usage
     compiler = typst.Compiler()
     compiler.compile(input="hello.typ", format="png", ppi=144.0)
 
+    # Optionally limit how many last compiles should be cached (defaults to 10)
+    compiler = typst.Compiler(cache_max_age=2)
+    compiler.compile(input="hello.typ", format="png", ppi=144.0)
+    # or
+    typst.compile("hello.typ", output="hello.pdf", cache_max_age=2)
+
     # Query something
     import json
 
